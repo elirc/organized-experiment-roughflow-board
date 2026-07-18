@@ -1,0 +1,83 @@
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { nanoid } from "nanoid";
+import { emptyScene, mergeScenes } from "../src/lib/scene.js";
+const DATA_DIR = path.resolve(process.cwd(), "data");
+const DB_FILE = path.join(DATA_DIR, "db.json");
+const ASSETS_DIR = path.join(DATA_DIR, "assets");
+const ensureStorage = async () => {
+    await mkdir(DATA_DIR, { recursive: true });
+    await mkdir(ASSETS_DIR, { recursive: true });
+    try {
+        await stat(DB_FILE);
+    }
+    catch {
+        const initial = { rooms: {}, shares: {} };
+        await writeFile(DB_FILE, JSON.stringify(initial, null, 2), "utf8");
+    }
+};
+const readDb = async () => {
+    await ensureStorage();
+    const raw = await readFile(DB_FILE, "utf8");
+    return JSON.parse(raw);
+};
+const writeDb = async (data) => {
+    await ensureStorage();
+    await writeFile(DB_FILE, JSON.stringify(data, null, 2), "utf8");
+};
+export const createRoomRecord = async () => {
+    const db = await readDb();
+    const roomId = nanoid(12);
+    const now = Date.now();
+    const room = {
+        roomId,
+        scene: emptyScene("Untitled board"),
+        createdAt: now,
+        updatedAt: now,
+    };
+    db.rooms[roomId] = room;
+    await writeDb(db);
+    return room;
+};
+export const getRoomRecord = async (roomId) => {
+    const db = await readDb();
+    return db.rooms[roomId] ?? null;
+};
+export const saveRoomScene = async (roomId, nextScene) => {
+    const db = await readDb();
+    const room = db.rooms[roomId];
+    if (!room) {
+        throw new Error("Room not found");
+    }
+    room.scene = mergeScenes(room.scene, nextScene);
+    room.updatedAt = Date.now();
+    db.rooms[roomId] = room;
+    await writeDb(db);
+    return room;
+};
+export const createShareRecord = async (roomId) => {
+    const db = await readDb();
+    const token = nanoid(18);
+    db.shares[token] = {
+        token,
+        roomId,
+        createdAt: Date.now(),
+    };
+    await writeDb(db);
+    return db.shares[token];
+};
+export const getShareRecord = async (token) => {
+    const db = await readDb();
+    return db.shares[token] ?? null;
+};
+export const saveAssetBuffer = async (name, buffer) => {
+    await ensureStorage();
+    const id = nanoid(16);
+    const filePath = path.join(ASSETS_DIR, `${id}-${name}`);
+    await writeFile(filePath, buffer);
+    return {
+        id,
+        filePath,
+        name,
+    };
+};
