@@ -92,7 +92,7 @@ That is basic but necessary housekeeping.
 # How It Connects To Other Files
 
 Inbound relationships:
-- Started by `npm run dev:server` / `npm start`.
+- Started from source by `npm run dev:server` (`tsx watch server/index.ts`). Note: `npm start` runs `node dist-server/index.js`, a committed build that is stale. For example, `dist-server/app.js:92` still registers `app.get("*")`, but the source catch-all is now `app.get(/.*/)` (`server/app.ts:107`).
 
 Outbound relationships:
 - Uses `server/app.ts` for the HTTP app.

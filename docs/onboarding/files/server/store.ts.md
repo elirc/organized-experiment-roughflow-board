@@ -34,7 +34,7 @@ This is the most important persistence operation.
 
 ## `createShareRecord`
 
-Creates a readonly-share record for a room.
+Creates a readonly-share record for a room. In this snapshot it does **not** check that the room exists (`store.ts:87-97` goes straight from `readDb()` to writing `db.shares[token]`). The only gate is in the caller: `POST /api/share-links` requires an edit-scoped token whose `roomId` matches the body (`app.ts:49-54`). A share pointing at a missing room is only caught later, when `GET /api/share/:token` returns `404 Room missing` (`app.ts:70-74`).
 
 ## `getShareRecord`
 

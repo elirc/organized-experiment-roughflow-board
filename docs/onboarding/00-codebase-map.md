@@ -1,5 +1,7 @@
 # Codebase Map
 
+> Snapshot note: this repo is an organized snapshot of `elirc/e11` from before its later rework. That repo changes `server/store.ts` to add a room-existence guard in `createShareRecord` and adds an `astraupskill/` course, and neither is present here. Its two onboarding refinements were adapted to this code: the `npm start` warning was carried over, and the share-guard note was rewritten to describe this snapshot's unguarded behavior. `data/db.json` was omitted from this import (see `SECURITY_FILTERED_FILES.md`).
+
 ## What Kind Of Application This Is
 
 This repository is a small full-stack collaborative whiteboard application.
@@ -133,6 +135,7 @@ Why it matters:
 
 Observed from code:
 - Stores `db.json` and assets.
+- This directory is not committed in this snapshot. `ensureStorage()` (`server/store.ts:29-39`) creates `data/`, `data/assets/` and an empty `{ rooms: {}, shares: {} }` `db.json` on first access, relative to `process.cwd()`. That means starting the server from a different directory silently creates a second, empty database.
 
 Why it matters:
 - This is effectively the server-side database for the MVP.
@@ -142,6 +145,7 @@ Why it matters:
 
 Observed from code:
 - Build outputs for frontend and backend.
+- `dist/` is gitignored and absent. `dist-server/` **is** committed, in two layouts: a flat `dist-server/*.js` and a nested `dist-server/server/*.js`, where the nested copy matches the current `tsconfig.server.json` (`rootDir: "."`). `npm start` runs the flat `dist-server/index.js`, and that copy is behind the source (see `files/server/index.ts.md`). Use `npm run dev:server` when reading behavior.
 
 Why a junior dev should care:
 - Do not treat these as source-of-truth code.
